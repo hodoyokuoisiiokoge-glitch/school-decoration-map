@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>校内装飾マップ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fdf6e9;
+    --paper:#fffdf6;
+    --paper-2:#fff6df;
+    --ink:#3a332a;
+    --ink-soft:#6f6455;
+    --line:#3a332a;
+    --line-soft:#d9cdb4;
+    --accent:#d9534a;
+    --accent-ink:#fff;
+    --amber:#b97a1e;
+    --amber-bg:#fdf0d5;
+    --ok:#2e7d4f;
+    --ok-bg:#e2f2e4;
+    --shadow:rgba(58,51,42,.16);
+    --wall:#f7efdb;
+    --stair:#b9a888;
+    --focus:#1f6fb2;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1e2126;
+      --paper:#272b31;
+      --paper-2:#2e333a;
+      --ink:#f0e9da;
+      --ink-soft:#b8b0a0;
+      --line:#e8dfca;
+      --line-soft:#454b54;
+      --accent:#e0685e;
+      --amber:#e0a84e;
+      --amber-bg:#3a3122;
+      --ok:#7fc793;
+      --ok-bg:#24382a;
+      --shadow:rgba(0,0,0,.4);
+      --wall:#2b3038;
+      --stair:#8b8271;
+      --focus:#7db8e8;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important;animation:none!important} }
+  body{
+    margin:0;
+    font-family:"Noto Sans JP",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle, rgba(150,130,90,.13) 1px, transparent 1.4px) 0 0/22px 22px,
+      var(--bg);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    line-height:1.55;
+  }
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible{
+    outline:3px solid var(--focus); outline-offset:2px;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 16px 56px}
+
+  /* ---------- header ---------- */
+  .bunting{display:block;width:100%;height:34px}
+  header{text-align:center;padding:6px 0 4px}
+  .title-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  h1{
+    font-family:"Zen Maru Gothic",sans-serif;font-weight:900;
+    font-size:clamp(30px,7vw,44px);margin:0;letter-spacing:.04em;line-height:1.2;
+  }
+  .proto-badge{
+    font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:14px;
+    border:2px solid var(--line);border-radius:999px 900px 999px 900px/900px 999px 900px 999px;
+    padding:2px 14px;background:var(--amber-bg);color:var(--amber);transform:rotate(-2deg);
+  }
+  .subtitle{margin:8px 0 0;color:var(--ink-soft);font-size:15px}
+  .vote-status{
+    display:inline-flex;align-items:center;gap:8px;margin-top:14px;
+    border:2px dashed var(--line-soft);border-radius:999px;padding:7px 16px;
+    font-size:14px;font-weight:700;background:var(--paper);
+  }
+  .vote-status .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:transparent;flex:none}
+  .vote-status.voted{border-style:solid;border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+
+  .howto{
+    display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0 4px;
+    font-size:13.5px;color:var(--ink-soft);
+  }
+  .howto span{display:inline-flex;align-items:center;gap:6px}
+  .howto b{
+    display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;
+    background:var(--ink);color:var(--bg);font-size:12.5px;flex:none;
+  }
+  .howto .sep{opacity:.5}
+
+  /* ---------- building tabs ---------- */
+  .tabs{
+    display:grid;grid-template-columns:1fr 1fr;gap:0;margin:20px auto 0;max-width:480px;
+    border:2.5px solid var(--line);border-radius:16px 20px 15px 21px/21px 15px 20px 16px;
+    overflow:hidden;background:var(--paper);box-shadow:3px 3px 0 var(--shadow);
+  }
+  .tabs button{
+    min-height:56px;border:0;background:transparent;font-family:"Zen Maru Gothic",sans-serif;
+    font-weight:700;font-size:18px;padding:10px 6px;transition:background .15s;
+  }
+  .tabs button small{display:block;font-size:12px;font-weight:500;color:var(--ink-soft);font-family:"Noto Sans JP",sans-serif}
+  .tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .tabs button[aria-pressed="true"] small{color:var(--bg);opacity:.75}
+  .tabs button + button{border-left:2.5px solid var(--line)}
+
+  /* ---------- map ---------- */
+  .map-card{
+    margin-top:16px;background:var(--paper);
+    border:2.5px solid var(--line);
+    border-radius:18px 24px 16px 26px/26px 16px 24px 18px;
+    box-shadow:4px 4px 0 var(--shadow);
+    padding:14px 14px 12px;
+  }
+  .compass{
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:15px;padding:0 4px 8px;
+  }
+  .compass .mid{font-size:12.5px;color:var(--ink-soft);font-family:"Noto Sans JP",sans-serif;font-weight:500}
+  .building{
+    border:2.5px solid var(--line);
+    border-radius:10px 14px 8px 12px/12px 8px 14px 10px;
+    background:var(--wall);overflow:hidden;
+  }
+  .floor{position:relative;height:112px}
+  .floor + .floor{border-top:2px solid var(--line-soft)}
+  .floor::after{ /* floor slab */
+    content:"";position:absolute;left:0;right:0;bottom:0;height:7px;
+    background:repeating-linear-gradient(-45deg,var(--line-soft) 0 6px,transparent 6px 12px);
+    border-top:2px solid var(--line);opacity:.85;
+  }
+  .floor-label{
+    position:absolute;left:8px;top:8px;z-index:3;
+    font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:14px;
+    background:var(--paper);border:2px solid var(--line);border-radius:8px 10px 8px 11px;
+    padding:1px 9px;
+  }
+  .stair{position:absolute;top:6px;bottom:7px;width:13%;z-index:1;color:var(--stair)}
+  .stair.west{left:12%}
+  .stair.east{right:12%}
+  .stair svg{width:100%;height:100%;display:block}
+  .stair span{
+    position:absolute;transform:translateX(-50%);top:0;
+    font-size:10.5px;font-weight:700;color:var(--ink-soft);background:var(--wall);padding:0 3px;white-space:nowrap;
+  }
+  .stair.west span{left:82%}
+  .stair.east span{left:18%}
+  .zone{
+    position:absolute;bottom:17px;height:56px;z-index:2;
+    border:2.5px solid #3a332a;
+    border-radius:14px 18px 13px 19px/19px 13px 18px 14px;
+    font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:19px;color:#3a332a;
+    display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;
+    box-shadow:2.5px 2.5px 0 rgba(58,51,42,.25);
+    transition:transform .12s, box-shadow .12s;
+    padding:0 4px;
+  }
+  .zone:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(58,51,42,.25)}
+  .zone .pin{width:9px;height:9px;border-radius:50% 50% 50% 0;background:#3a332a;transform:rotate(-45deg);flex:none}
+  .zone.selected{outline:3.5px solid var(--ink);outline-offset:2.5px}
+  .zone .mark{
+    position:absolute;top:-13px;right:-6px;z-index:4;
+    font-family:"Noto Sans JP",sans-serif;font-size:11px;font-weight:700;line-height:1;
+    background:var(--ok);color:#fff;border:2px solid #3a332a;border-radius:999px;padding:4px 8px;
+    transform:rotate(3deg);white-space:nowrap;
+  }
+  .wc{
+    position:absolute;bottom:24px;height:38px;z-index:2;
+    display:grid;place-items:center;
+    border:2px dashed var(--ink-soft);border-radius:10px;
+    font-size:12px;font-weight:700;color:var(--ink-soft);background:var(--paper);
+  }
+  .empty-note{
+    position:absolute;top:16px;left:24%;right:24%;text-align:center;z-index:1;white-space:nowrap;
+    font-size:12.5px;color:var(--ink-soft);
+  }
+  .map-note{margin:10px 2px 2px;font-size:12.5px;color:var(--ink-soft)}
+  .map-note b{color:var(--ink)}
+
+  /* ---------- detail ---------- */
+  .detail{
+    position:relative;margin-top:22px;background:var(--paper);
+    border:2.5px solid var(--line);
+    border-radius:20px 16px 24px 15px/15px 24px 16px 20px;
+    box-shadow:4px 4px 0 var(--shadow);
+    padding:20px 18px 18px;scroll-margin-top:16px;
+  }
+  .detail::before{ /* tape */
+    content:"";position:absolute;top:-13px;left:50%;transform:translateX(-50%) rotate(-1.5deg);
+    width:110px;height:24px;background:rgba(242,210,75,.55);
+    border-left:2px dashed rgba(58,51,42,.25);border-right:2px dashed rgba(58,51,42,.25);
+  }
+  .detail-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .class-chip{
+    font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:24px;color:#3a332a;
+    border:2.5px solid #3a332a;border-radius:14px 17px 13px 18px;padding:4px 18px;
+    box-shadow:2.5px 2.5px 0 rgba(58,51,42,.25);
+  }
+  .detail-head h2{font-family:"Zen Maru Gothic",sans-serif;font-size:22px;margin:0;font-weight:900}
+  .detail-head .place{color:var(--ink-soft);font-size:14.5px;font-weight:700}
+  .state-badges{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .badge{font-size:12px;font-weight:700;border:2px solid var(--line);border-radius:999px;padding:3px 10px}
+  .badge.voted{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+  .badge.reported{background:var(--amber-bg);color:var(--amber);border-color:var(--amber)}
+
+  .detail-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
+  @media(min-width:640px){ .detail-grid{grid-template-columns:1fr 1.2fr} }
+  .field-label{font-size:12.5px;font-weight:700;color:var(--ink-soft);letter-spacing:.08em;margin:0 0 6px}
+  .theme-box{
+    border:2px dashed var(--line-soft);border-radius:14px;padding:14px;
+    font-size:16px;font-weight:700;background:var(--paper-2);min-height:64px;
+    display:flex;align-items:center;
+  }
+  .theme-box small{display:block;font-weight:500;color:var(--ink-soft);font-size:12.5px;margin-top:2px}
+  .photo-box{
+    border:2px dashed var(--line-soft);border-radius:14px;background:var(--paper-2);
+    min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    color:var(--ink-soft);font-size:13.5px;font-weight:700;padding:14px;text-align:center;
+  }
+  .photo-box svg{opacity:.65}
+
+  .actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:18px}
+  @media(min-width:640px){ .actions{grid-template-columns:1.3fr 1fr} }
+  .btn{
+    min-height:58px;border-radius:15px 18px 14px 19px/19px 14px 18px 15px;
+    border:2.5px solid var(--line);
+    font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:17px;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:12px 16px;box-shadow:3px 3px 0 var(--shadow);
+    transition:transform .12s, box-shadow .12s;background:var(--paper);
+  }
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+  .btn:disabled{cursor:wait;opacity:.65;transform:none;box-shadow:3px 3px 0 var(--shadow)}
+  select:disabled, textarea:disabled, input:disabled{cursor:wait;opacity:.7}
+  .btn-vote{background:var(--accent);color:var(--accent-ink);border-color:#3a332a}
+  .btn-vote.is-voted{background:var(--ok);color:#fff}
+  .btn-report{color:var(--amber);border-color:var(--amber)}
+  .proto-note{margin:12px 2px 0;font-size:12.5px;color:var(--ink-soft);text-align:center}
+
+  /* ---------- class list ---------- */
+  .list-head{margin:34px 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .list-head h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:22px;margin:0}
+  .list-head p{margin:0;color:var(--ink-soft);font-size:13.5px}
+  .class-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  @media(min-width:700px){ .class-list{grid-template-columns:repeat(4,1fr)} }
+  .class-card{
+    text-align:left;background:var(--paper);border:2.5px solid var(--line);
+    border-radius:15px 18px 14px 19px/19px 14px 18px 15px;
+    padding:12px 12px 11px;min-height:86px;box-shadow:3px 3px 0 var(--shadow);
+    display:flex;flex-direction:column;gap:3px;transition:transform .12s;
+  }
+  .class-card:active{transform:translate(1px,1px)}
+  .class-card.selected{outline:3.5px solid var(--ink);outline-offset:2px}
+  .class-card .name{
+    font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:19px;color:#3a332a;
+    border:2px solid #3a332a;border-radius:9px 11px 8px 12px;padding:1px 10px;align-self:flex-start;
+  }
+  .class-card .where{font-size:13px;font-weight:700}
+  .class-card .theme{font-size:12px;color:var(--ink-soft)}
+  .class-card .flags{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+  .class-card .flags .badge{font-size:11px;padding:2px 8px}
+
+  footer{margin-top:36px;text-align:center;color:var(--ink-soft);font-size:12.5px;line-height:1.8}
+  footer .rule{width:120px;margin:0 auto 12px;border-top:2.5px dashed var(--line-soft)}
+
+  /* ---------- modal ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(40,34,26,.55);z-index:50;
+    display:none;align-items:flex-end;justify-content:center;padding:0;
+  }
+  .overlay.open{display:flex}
+  @media(min-width:640px){ .overlay{align-items:center;padding:20px} }
+  .sheet{
+    background:var(--paper);color:var(--ink);width:100%;max-width:520px;max-height:92dvh;overflow:auto;
+    border:2.5px solid var(--line);border-bottom:0;
+    border-radius:22px 26px 0 0;padding:22px 20px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    box-shadow:0 -4px 0 var(--shadow);
+  }
+  @media(min-width:640px){ .sheet{border-bottom:2.5px solid var(--line);border-radius:22px 26px 20px 24px;padding-bottom:22px} }
+  .sheet h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:21px;margin:0 0 6px}
+  .sheet p{margin:6px 0;font-size:14.5px}
+  .sheet .warn{
+    background:var(--amber-bg);border:2px dashed var(--amber);border-radius:12px;
+    padding:10px 12px;font-size:13.5px;font-weight:700;color:var(--amber);
+  }
+  .sheet .info{
+    background:var(--paper-2);border:2px dashed var(--line-soft);border-radius:12px;
+    padding:10px 12px;font-size:13.5px;font-weight:700;color:var(--ink-soft);
+  }
+  .send-error{
+    display:none;border:2px solid var(--accent);border-radius:12px;
+    padding:10px 12px;font-size:13.5px;font-weight:700;color:var(--accent);background:var(--paper-2);
+  }
+  .send-error.show{display:block}
+  .sheet .target{
+    display:flex;align-items:center;gap:10px;margin:12px 0;
+    border:2px solid var(--line-soft);border-radius:14px;padding:10px 12px;background:var(--paper-2);
+  }
+  .sheet .target .name{
+    font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:18px;color:#3a332a;
+    border:2px solid #3a332a;border-radius:9px 11px 8px 12px;padding:1px 12px;flex:none;
+  }
+  .sheet .target .where{font-weight:700;font-size:14px}
+  .sheet-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:18px}
+  .sheet-actions .btn{font-size:15.5px;padding:10px 8px;white-space:nowrap}
+  .sheet-actions.single{grid-template-columns:1fr}
+  .btn-cancel{background:var(--paper)}
+  .btn-primary{background:var(--accent);color:var(--accent-ink);border-color:#3a332a}
+  .btn-primary.ok{background:var(--ok);color:#fff}
+
+  form .group{margin-top:13px}
+  form legend, form .group-label{font-weight:700;font-size:14.5px;margin-bottom:8px;padding:0}
+  fieldset{border:0;margin:0;padding:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips label{
+    display:inline-flex;align-items:center;gap:7px;min-height:46px;
+    border:2.5px solid var(--line-soft);border-radius:999px;padding:7px 13px;
+    font-weight:700;font-size:14.5px;cursor:pointer;background:var(--paper);
+  }
+  .chips input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+  .chips label:has(input:checked){border-color:var(--line);background:var(--amber-bg)}
+  .chips label:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+  select, textarea{
+    width:100%;font:inherit;color:var(--ink);background:var(--paper);
+    border:2.5px solid var(--line-soft);border-radius:12px;padding:11px 12px;min-height:50px;
+  }
+  textarea{min-height:64px;resize:vertical}
+  .form-error{display:none;color:var(--accent);font-weight:700;font-size:13.5px;margin-top:8px}
+  .form-error.show{display:block}
+  .done-icon{display:grid;place-items:center;width:62px;height:62px;margin:2px auto 10px;
+    border:2.5px solid var(--ok);border-radius:50% 46% 52% 48%;background:var(--ok-bg);color:var(--ok)}
+  .summary{border:2px solid var(--line-soft);border-radius:14px;padding:12px 14px;background:var(--paper-2);font-size:14px;margin-top:12px}
+  .summary dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+  .summary dt{font-weight:700;color:var(--ink-soft)}
+  .summary dd{margin:0;font-weight:700;word-break:break-word}
+
+  .toast{
+    position:fixed;left:50%;transform:translate(-50%,16px);z-index:60;
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:var(--ink);color:var(--bg);font-weight:700;font-size:14.5px;
+    border-radius:999px;padding:12px 20px;box-shadow:3px 3px 0 var(--shadow);
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<svg class="bunting" viewBox="0 0 880 34" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 2 Q 220 26 440 8 T 880 2" fill="none" stroke="#8a7a5c" stroke-width="2"/>
+  <g stroke="#3a332a" stroke-width="1.6">
+    <path d="M40 8 L76 12 L56 32 Z" fill="#f2a49e"/><path d="M110 13 L146 15 L126 34 Z" fill="#f2d24b"/>
+    <path d="M180 15 L216 15 L196 34 Z" fill="#f49ac1"/><path d="M250 15 L286 13 L266 33 Z" fill="#d8c3a5"/>
+    <path d="M320 12 L356 10 L336 30 Z" fill="#f2a65a"/><path d="M390 10 L426 9 L406 29 Z" fill="#cdb4e6"/>
+    <path d="M460 9 L496 10 L476 30 Z" fill="#8ecae6"/><path d="M530 10 L566 12 L546 32 Z" fill="#a8dba8"/>
+    <path d="M600 13 L636 14 L616 34 Z" fill="#f2a49e"/><path d="M670 14 L706 13 L686 33 Z" fill="#f2d24b"/>
+    <path d="M740 12 L776 10 L756 30 Z" fill="#8ecae6"/><path d="M810 9 L846 6 L826 27 Z" fill="#f49ac1"/>
+  </g>
+</svg>
+
+<div class="wrap">
+  <header>
+    <div class="title-row">
+      <h1>校内装飾マップ</h1>
+      <span class="proto-badge">試作</span>
+    </div>
+    <p class="subtitle">1年生各クラスの装飾場所をマップで探して、<br>気に入った装飾に投票できます。</p>
+    <div><span class="vote-status" id="voteStatus"><span class="dot" id="voteDot"></span><span id="voteStatusText">投票先を選んでください</span></span></div>
+    <div class="howto" aria-label="使い方">
+      <span><b>1</b>マップで場所を探す</span><span class="sep">→</span>
+      <span><b>2</b>気に入ったら投票</span><span class="sep">→</span>
+      <span><b>3</b>壊れていたら報告</span>
+    </div>
+  </header>
+
+  <div class="tabs" role="group" aria-label="棟の切替">
+    <button type="button" id="tab-1" aria-pressed="true">1棟<small>A・B・C・D組</small></button>
+    <button type="button" id="tab-2" aria-pressed="false">2棟<small>E・F・G・H組</small></button>
+  </div>
+
+  <section class="map-card" aria-label="校舎マップ">
+    <div class="compass"><span>← 西</span><span class="mid" id="mapTitle">1棟（断面図）</span><span>東 →</span></div>
+    <div class="building" id="building"></div>
+    <p class="map-note"><b>色の帯</b>が各クラスの装飾エリアです。タップすると詳細が開きます。階数は手描き図からの推定です（試作）。</p>
+  </section>
+
+  <section class="detail" id="detail" aria-live="polite"></section>
+
+  <div class="list-head">
+    <h2>クラス一覧</h2>
+    <p>マップが見づらいときはこちらから</p>
+  </div>
+  <div class="class-list" id="classList"></div>
+
+  <footer>
+    <div class="rule"></div>
+    試作版です。クラス配置・装飾テーマ・写真は未定で、変更になる場合があります。<br>
+    投票・破損報告は送信され、生徒会で集計・確認します。
+  </footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheet"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ============================================================
+   Apps Script受付（投票・破損報告）
+   送信するのはクラス・報告内容と、端末識別用のランダムIDのみ。
+   名前などの個人情報は送らない。
+   ============================================================ */
+var API_URL = "https://script.google.com/macros/s/AKfycbwWlcIajlB3xLj3IEOaVPwBCFAWe0Pn5JE5cTD9Q7MmSeMg-Fij0UOmzgh44AqMpXwfhQ/exec";
+var DEVICE_ID_KEY = "school-decoration-map-device-id";
+
+/* クラスデータ（手描きマップから清書。left/width はマップ上の位置 %） */
+var CLASSES = [
+  { id:"A", building:1, floor:1, side:"中央〜東寄り", color:"#f2a49e", left:42, width:35, theme:"" },
+  { id:"B", building:1, floor:2, side:"中央〜東寄り", color:"#f2d24b", left:42, width:35, theme:"" },
+  { id:"C", building:1, floor:2, side:"西側",         color:"#f49ac1", left:3,  width:34, theme:"" },
+  { id:"D", building:1, floor:3, side:"中央〜東寄り", color:"#d8c3a5", left:42, width:35, theme:"" },
+  { id:"E", building:2, floor:2, side:"西寄り",       color:"#f2a65a", left:25, width:19.5, theme:"" },
+  { id:"F", building:2, floor:2, side:"東寄り",       color:"#cdb4e6", left:55.5, width:19.5, theme:"" },
+  { id:"G", building:2, floor:3, side:"西寄り",       color:"#8ecae6", left:25, width:19.5, theme:"" },
+  { id:"H", building:2, floor:3, side:"東寄り",       color:"#a8dba8", left:55.5, width:19.5, theme:"" }
+];
+/* 2棟のWC位置（各階・中央） */
+var WCS = { 2:[1,2,3] };
+
+function storageGet(key){
+  try { return window.localStorage.getItem(key); } catch (e) { return null; }
+}
+function storageSet(key, value){
+  try { window.localStorage.setItem(key, value); } catch (e) { /* 保存できない環境ではこの画面の間だけ使う */ }
+}
+function createDeviceId(){
+  if (window.crypto && typeof window.crypto.randomUUID === "function") {
+    return window.crypto.randomUUID();
+  }
+  if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+    var bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    return Array.prototype.map.call(bytes, function(b){
+      return ("0" + b.toString(16)).slice(-2);
+    }).join("");
+  }
+  return "device-" + Date.now().toString(36) + "-" +
+    Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+}
+var deviceId = storageGet(DEVICE_ID_KEY);
+if (!deviceId) {
+  deviceId = createDeviceId();
+  storageSet(DEVICE_ID_KEY, deviceId);
+}
+
+var state = {
+  building: 1,
+  selectedId: "A",
+  votedId: null,        // この画面で送信が成功した投票先
+  reported: {},         // この画面で送信が成功した報告先
+  sending: false        // 二重送信防止
+};
+
+function postToApi(payload){
+  if (typeof window.fetch !== "function") {
+    return Promise.reject(new Error("fetch is not available"));
+  }
+  var controller = typeof window.AbortController === "function" ? new AbortController() : null;
+  var timer = controller ? setTimeout(function(){ controller.abort(); }, 20000) : null;
+  var options = {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload),
+    redirect: "follow"
+  };
+  if (controller) options.signal = controller.signal;
+
+  return window.fetch(API_URL, options).then(function(response){
+    return response.text().then(function(text){
+      var data = null;
+      try { data = JSON.parse(text); } catch (e) { data = null; }
+      if (!response.ok || !data || data.ok !== true) {
+        throw new Error((data && data.error) || "request failed");
+      }
+      return data;
+    });
+  }).then(function(data){
+    if (timer) clearTimeout(timer);
+    return data;
+  }, function(error){
+    if (timer) clearTimeout(timer);
+    throw error;
+  });
+}
+
+function byId(id){ return CLASSES.filter(function(c){return c.id===id})[0]; }
+function placeText(c){ return c.building + "棟 " + c.floor + "F・" + c.side; }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(m){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]; }); }
+
+/* 階段のジグザグ */
+function stairSvg(flip){
+  var pts = [], x, y;
+  for (var i=0;i<=6;i++){
+    x = flip ? 100 - i*(100/6) : i*(100/6);
+    y = 100 - i*(100/6);
+    if (i>0) pts.push(x.toFixed(1)+","+(y+100/6).toFixed(1));
+    pts.push(x.toFixed(1)+","+y.toFixed(1));
+  }
+  return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+    '<polyline points="'+pts.join(" ")+'" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>';
+}
+
+/* ---------- マップ描画 ---------- */
+function renderMap(){
+  document.getElementById("tab-1").setAttribute("aria-pressed", state.building===1 ? "true":"false");
+  document.getElementById("tab-2").setAttribute("aria-pressed", state.building===2 ? "true":"false");
+  document.getElementById("mapTitle").textContent = state.building + "棟（断面図）";
+
+  var html = "";
+  [3,2,1].forEach(function(floor){
+    html += '<div class="floor">';
+    html += '<span class="floor-label">'+floor+'F</span>';
+    html += '<div class="stair west">'+stairSvg(false)+'<span>階段</span></div>';
+    html += '<div class="stair east">'+stairSvg(true)+'<span>階段</span></div>';
+
+    var here = CLASSES.filter(function(c){ return c.building===state.building && c.floor===floor; });
+    var hasWc = (WCS[state.building]||[]).indexOf(floor) !== -1;
+    if (hasWc) html += '<div class="wc" style="left:45%;width:10%" aria-label="トイレ">WC</div>';
+    if (here.length===0 && hasWc) html += '<div class="empty-note">この階は装飾エリアなし</div>';
+
+    here.forEach(function(c){
+      var mark = state.votedId===c.id ? '<span class="mark">投票済み</span>' : '';
+      html += '<button type="button" class="zone'+(state.selectedId===c.id?' selected':'')+'" '+
+        'style="left:'+c.left+'%;width:'+c.width+'%;background:'+c.color+'" '+
+        'data-select="'+c.id+'" aria-label="'+c.id+'組の装飾エリア、'+placeText(c)+'。詳細を開く">'+
+        '<span class="pin" aria-hidden="true"></span>'+c.id+'組'+mark+'</button>';
+    });
+    html += '</div>';
+  });
+  document.getElementById("building").innerHTML = html;
+}
+
+/* ---------- 詳細カード ---------- */
+function renderDetail(){
+  var c = byId(state.selectedId);
+  var isVoted = state.votedId === c.id;
+  var badges = "";
+  if (isVoted) badges += '<span class="badge voted">投票先に選択中</span>';
+  if (state.reported[c.id]) badges += '<span class="badge reported">破損報告済み</span>';
+
+  var themeHtml = c.theme
+    ? '<div class="theme-box"><div>'+esc(c.theme)+'</div></div>'
+    : '<div class="theme-box"><div>装飾テーマは未定です<small>決まり次第、ここに表示されます</small></div></div>';
+
+  document.getElementById("detail").innerHTML =
+    '<div class="detail-head">' +
+      '<span class="class-chip" style="background:'+c.color+'">'+c.id+'組</span>' +
+      '<div><h2>1年'+c.id+'組の装飾</h2><div class="place">'+placeText(c)+'</div></div>' +
+      '<div class="state-badges">'+badges+'</div>' +
+    '</div>' +
+    '<div class="detail-grid">' +
+      '<div><p class="field-label">装飾テーマ</p>'+themeHtml+'</div>' +
+      '<div><p class="field-label">写真</p>' +
+        '<div class="photo-box">' +
+          '<svg width="44" height="34" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true">' +
+          '<rect x="2" y="2" width="40" height="30" rx="4"/><circle cx="14" cy="12" r="3.5"/>' +
+          '<path d="M4 29 L17 17 L26 24 L33 18 L40 25"/></svg>' +
+          '装飾の写真は準備中です' +
+        '</div></div>' +
+    '</div>' +
+    '<div class="actions">' +
+      '<button type="button" class="btn btn-vote'+(isVoted?' is-voted':'')+'" id="voteBtn">' +
+        (isVoted ? '✓ この装飾に投票済み' : '♥ この装飾に投票') + '</button>' +
+      '<button type="button" class="btn btn-report" id="reportBtn">⚠ 壊れている／落ちそうなのを報告</button>' +
+    '</div>' +
+    '<p class="proto-note">投票先はあとから変更できます。同じ端末から変更しても、票数は増えません。</p>';
+
+  document.getElementById("voteBtn").addEventListener("click", openVoteConfirm);
+  document.getElementById("reportBtn").addEventListener("click", openReportForm);
+}
+
+/* ---------- 一覧 ---------- */
+function renderList(){
+  document.getElementById("classList").innerHTML = CLASSES.map(function(c){
+    var flags = "";
+    if (state.votedId===c.id) flags += '<span class="badge voted">投票済み</span>';
+    if (state.reported[c.id]) flags += '<span class="badge reported">報告済み</span>';
+    return '<button type="button" class="class-card'+(state.selectedId===c.id?' selected':'')+'" data-select="'+c.id+'" '+
+      'aria-label="'+c.id+'組、'+placeText(c)+'。詳細を開く">' +
+      '<span class="name" style="background:'+c.color+'">'+c.id+'組</span>' +
+      '<span class="where">'+placeText(c)+'</span>' +
+      '<span class="theme">テーマ：'+(c.theme ? esc(c.theme) : '未定')+'</span>' +
+      (flags ? '<span class="flags">'+flags+'</span>' : '') +
+    '</button>';
+  }).join("");
+}
+
+/* ---------- 投票ステータス ---------- */
+function renderVoteStatus(){
+  var box = document.getElementById("voteStatus");
+  var text = document.getElementById("voteStatusText");
+  var dot = document.getElementById("voteDot");
+  if (state.votedId){
+    var c = byId(state.votedId);
+    box.classList.add("voted");
+    dot.style.background = c.color;
+    text.textContent = "投票先：" + c.id + "組（" + placeText(c) + "）— 変更できます";
+  } else {
+    box.classList.remove("voted");
+    dot.style.background = "transparent";
+    text.textContent = "投票先を選んでください";
+  }
+}
+
+function renderAll(){ renderMap(); renderDetail(); renderList(); renderVoteStatus(); }
+
+function selectClass(id, scroll){
+  var c = byId(id);
+  state.selectedId = id;
+  state.building = c.building;
+  renderAll();
+  if (scroll) document.getElementById("detail").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+/* ---------- モーダル ---------- */
+var overlay = document.getElementById("overlay");
+var sheet = document.getElementById("sheet");
+var lastFocus = null;
+
+function openSheet(html){
+  lastFocus = document.activeElement;
+  sheet.innerHTML = html;
+  overlay.classList.add("open");
+  var first = sheet.querySelector("button, select, textarea, input");
+  if (first) first.focus();
+}
+function closeSheet(){
+  if (state.sending) return;
+  overlay.classList.remove("open");
+  sheet.innerHTML = "";
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+overlay.addEventListener("click", function(e){ if (e.target === overlay) closeSheet(); });
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && overlay.classList.contains("open")) closeSheet();
+});
+
+var toastTimer = null;
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+
+/* ---------- 投票 ---------- */
+function openVoteConfirm(){
+  if (state.sending) return;
+  var c = byId(state.selectedId);
+  if (state.votedId === c.id){
+    toast(c.id + "組に投票済みです。別のクラスを選ぶと変更できます");
+    return;
+  }
+  var changing = state.votedId !== null;
+  openSheet(
+    '<h2 id="sheetTitle">'+(changing ? "投票先を変更しますか？" : c.id+"組に投票しますか？")+'</h2>' +
+    (changing ? '<p>現在の投票先は <b>'+state.votedId+'組</b> です。</p>' : '') +
+    '<div class="target"><span class="name" style="background:'+c.color+'">'+c.id+'組</span>' +
+      '<span class="where">1年'+c.id+'組の装飾<br>'+placeText(c)+'</span></div>' +
+    '<p class="info">同じ端末からの投票は1票として数えます。あとから投票先を変更しても、票数は増えません。</p>' +
+    '<p class="send-error" id="voteError" role="alert"></p>' +
+    '<div class="sheet-actions">' +
+      '<button type="button" class="btn btn-cancel" id="cancelBtn">キャンセル</button>' +
+      '<button type="button" class="btn btn-primary" id="confirmVoteBtn">'+(changing ? "投票先を変更する" : "このクラスに投票する")+'</button>' +
+    '</div>'
+  );
+  var cancelBtn = document.getElementById("cancelBtn");
+  var confirmBtn = document.getElementById("confirmVoteBtn");
+  var errorBox = document.getElementById("voteError");
+  cancelBtn.addEventListener("click", closeSheet);
+  confirmBtn.addEventListener("click", function(){
+    if (state.sending) return;
+    state.sending = true;
+    var originalText = confirmBtn.textContent;
+    cancelBtn.disabled = true;
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = "送信中…";
+    errorBox.textContent = "";
+    errorBox.classList.remove("show");
+
+    postToApi({
+      action: "vote",
+      classId: "1" + c.id,
+      deviceId: deviceId
+    }).then(function(){
+      state.sending = false;
+      state.votedId = c.id;
+      closeSheet();
+      renderAll();
+      toast(changing ? "投票先を" + c.id + "組に変更しました" : c.id + "組に投票しました");
+    }).catch(function(){
+      state.sending = false;
+      cancelBtn.disabled = false;
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = originalText;
+      errorBox.textContent = "送信できませんでした。通信環境を確認して、もう一度お試しください。";
+      errorBox.classList.add("show");
+      confirmBtn.focus();
+    });
+  });
+}
+
+/* ---------- 破損報告 ---------- */
+function openReportForm(){
+  if (state.sending) return;
+  var c = byId(state.selectedId);
+  var options = CLASSES.map(function(x){
+    return '<option value="'+x.id+'"'+(x.id===c.id?' selected':'')+'>'+x.id+'組（'+placeText(x)+'）</option>';
+  }).join("");
+  var urgencyOptions = [
+    { value:"危険", label:"危険（落ちそう・人に当たりそう）" },
+    { value:"急ぎ", label:"急ぎ（今日中に対応してほしい）" },
+    { value:"通常", label:"通常（気づいたらで大丈夫）" }
+  ];
+
+  openSheet(
+    '<h2 id="sheetTitle">装飾の破損を報告</h2>' +
+    '<p>壊れている・落ちそうな装飾を見つけたら教えてください。</p>' +
+    '<form id="reportForm" novalidate>' +
+      '<div class="group"><label class="group-label" for="reportClass">クラス</label>' +
+        '<select id="reportClass">'+options+'</select></div>' +
+      '<fieldset class="group"><legend>状態</legend><div class="chips">' +
+        ["剥がれている","落ちそう","壊れている","その他"].map(function(s){
+          return '<label><input type="radio" name="condition" value="'+s+'">'+s+'</label>';
+        }).join("") +
+      '</div><p class="form-error" id="conditionError">状態を選んでください</p></fieldset>' +
+      '<div class="group"><label class="group-label" for="reportMemo">詳しい場所・様子（任意）</label>' +
+        '<textarea id="reportMemo" maxlength="500" placeholder="例：階段側の端がめくれて、画鋲が外れかけています"></textarea></div>' +
+      '<fieldset class="group"><legend>緊急度</legend><div class="chips">' +
+        urgencyOptions.map(function(option){
+          return '<label><input type="radio" name="urgency" value="'+option.value+'"'+
+            (option.value==="通常"?' checked':'')+'>'+option.label+'</label>';
+        }).join("") +
+      '</div></fieldset>' +
+      '<p class="info" style="margin-top:16px">名前などの個人情報は送られません。報告内容は生徒会で確認します。</p>' +
+      '<p class="send-error" id="reportError" role="alert"></p>' +
+      '<div class="sheet-actions">' +
+        '<button type="button" class="btn btn-cancel" id="cancelBtn">キャンセル</button>' +
+        '<button type="submit" class="btn btn-primary" id="submitReportBtn">報告する</button>' +
+      '</div>' +
+    '</form>'
+  );
+  var cancelBtn = document.getElementById("cancelBtn");
+  var form = document.getElementById("reportForm");
+  var submitBtn = document.getElementById("submitReportBtn");
+  var errorBox = document.getElementById("reportError");
+  cancelBtn.addEventListener("click", closeSheet);
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    if (state.sending) return;
+    var target = byId(document.getElementById("reportClass").value);
+    var cond = sheet.querySelector('input[name="condition"]:checked');
+    if (!cond){
+      document.getElementById("conditionError").classList.add("show");
+      return;
+    }
+    document.getElementById("conditionError").classList.remove("show");
+    var memo = document.getElementById("reportMemo").value.trim();
+    var urgency = sheet.querySelector('input[name="urgency"]:checked').value;
+    var controls = form.querySelectorAll("select, textarea, input, button");
+
+    state.sending = true;
+    Array.prototype.forEach.call(controls, function(control){ control.disabled = true; });
+    submitBtn.textContent = "送信中…";
+    errorBox.textContent = "";
+    errorBox.classList.remove("show");
+
+    postToApi({
+      action: "report",
+      classId: "1" + target.id,
+      status: cond.value,
+      detail: memo,
+      urgency: urgency,
+      deviceId: deviceId
+    }).then(function(){
+      state.sending = false;
+      state.reported[target.id] = true;
+      state.selectedId = target.id;
+      state.building = target.building;
+      renderAll();
+      openSheet(
+        '<div class="done-icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 L9.5 18 L20 6"/></svg></div>' +
+        '<h2 id="sheetTitle" style="text-align:center">報告を受け付けました</h2>' +
+        '<p style="text-align:center">教えてくれてありがとうございます。生徒会で確認します。</p>' +
+        '<div class="summary"><dl>' +
+          '<dt>クラス</dt><dd>'+target.id+'組（'+placeText(target)+'）</dd>' +
+          '<dt>状態</dt><dd>'+esc(cond.value)+'</dd>' +
+          '<dt>緊急度</dt><dd>'+esc(urgency)+'</dd>' +
+          (memo ? '<dt>メモ</dt><dd>'+esc(memo)+'</dd>' : '') +
+        '</dl></div>' +
+        '<div class="sheet-actions single"><button type="button" class="btn btn-primary ok" id="doneBtn">閉じる</button></div>'
+      );
+      document.getElementById("doneBtn").addEventListener("click", closeSheet);
+    }).catch(function(){
+      state.sending = false;
+      Array.prototype.forEach.call(controls, function(control){ control.disabled = false; });
+      submitBtn.textContent = "報告する";
+      errorBox.textContent = "送信できませんでした。通信環境を確認して、もう一度お試しください。";
+      errorBox.classList.add("show");
+      submitBtn.focus();
+    });
+  });
+}
+
+/* ---------- イベント ---------- */
+document.getElementById("tab-1").addEventListener("click", function(){ state.building = 1; renderMap(); });
+document.getElementById("tab-2").addEventListener("click", function(){ state.building = 2; renderMap(); });
+document.addEventListener("click", function(e){
+  var el = e.target.closest ? e.target.closest("[data-select]") : null;
+  if (!el) return;
+  var inList = el.classList.contains("class-card");
+  selectClass(el.getAttribute("data-select"), inList);
+});
+
+renderAll();
+</script>
+</body>
+</html>
