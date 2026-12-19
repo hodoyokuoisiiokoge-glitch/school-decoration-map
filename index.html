@@ -26,7 +26,7 @@
     --ok-bg:#e2f2e4;
     --shadow:rgba(58,51,42,.16);
     --wall:#f7efdb;
-    --stair:#b9a888;
+    --stair:#9a8663;
     --focus:#1f6fb2;
   }
   @media (prefers-color-scheme: dark){
@@ -45,7 +45,7 @@
       --ok-bg:#24382a;
       --shadow:rgba(0,0,0,.4);
       --wall:#2b3038;
-      --stair:#8b8271;
+      --stair:#a79b84;
       --focus:#7db8e8;
     }
   }
@@ -147,16 +147,19 @@
     background:var(--paper);border:2px solid var(--line);border-radius:8px 10px 8px 11px;
     padding:1px 9px;
   }
-  .stair{position:absolute;top:6px;bottom:7px;width:13%;z-index:1;color:var(--stair)}
+  /* 階段はその階から1つ上の階へ上がる分だけ描く（最上階には描かない）。
+     上端は上の階の床スラブの上面まで届かせて、到着口としてつなげる */
+  .stair{position:absolute;top:-7px;bottom:7px;width:13%;z-index:1;color:var(--stair)}
   .stair.west{left:12%}
   .stair.east{right:12%}
   .stair svg{width:100%;height:100%;display:block}
   .stair span{
-    position:absolute;transform:translateX(-50%);top:0;
+    position:absolute;transform:translate(-50%,-50%);top:50%;
     font-size:10.5px;font-weight:700;color:var(--ink-soft);background:var(--wall);padding:0 3px;white-space:nowrap;
   }
-  .stair.west span{left:82%}
-  .stair.east span{left:18%}
+  /* ラベルは折り返しの内側の空きに置き、装飾エリアや階表示と重ねない */
+  .stair.west span{left:62%}
+  .stair.east span{left:38%}
   .zone{
     position:absolute;bottom:17px;height:56px;z-index:2;
     border:2.5px solid #3a332a;
@@ -393,7 +396,7 @@
   <section class="map-card" aria-label="校舎マップ">
     <div class="compass"><span>← 西</span><span class="mid" id="mapTitle">1棟（断面図）</span><span>東 →</span></div>
     <div class="building" id="building"></div>
-    <p class="map-note"><b>色の帯</b>が各クラスの装飾エリアです。タップすると詳細が開きます。階数は手描き図からの推定です（試作）。</p>
+    <p class="map-note"><b>色の帯</b>が各クラスの装飾エリアです。タップすると詳細が開きます。</p>
   </section>
 
   <section class="detail" id="detail" aria-live="polite"></section>
@@ -425,12 +428,13 @@
 var API_URL = "https://script.google.com/macros/s/AKfycbwWlcIajlB3xLj3IEOaVPwBCFAWe0Pn5JE5cTD9Q7MmSeMg-Fij0UOmzgh44AqMpXwfhQ/exec";
 var DEVICE_ID_KEY = "school-decoration-map-device-id";
 
-/* クラスデータ（手描きマップから清書。left/width はマップ上の位置 %） */
+/* クラスデータ（left/width はマップ上の位置 %。階段の左右12〜25%・75〜88%には重ねない）
+   1棟は4階建て：1Fは装飾なし、2FにA組、3FにC組（西）とB組（東寄り）、4FにD組 */
 var CLASSES = [
-  { id:"A", building:1, floor:1, side:"中央〜東寄り", color:"#f2a49e", left:42, width:35, theme:"" },
-  { id:"B", building:1, floor:2, side:"中央〜東寄り", color:"#f2d24b", left:42, width:35, theme:"" },
-  { id:"C", building:1, floor:2, side:"西側",         color:"#f49ac1", left:3,  width:34, theme:"" },
-  { id:"D", building:1, floor:3, side:"中央〜東寄り", color:"#d8c3a5", left:42, width:35, theme:"" },
+  { id:"A", building:1, floor:2, side:"中央〜東寄り", color:"#f2a49e", left:40, width:34, theme:"" },
+  { id:"B", building:1, floor:3, side:"東寄り",       color:"#f2d24b", left:51, width:23, theme:"" },
+  { id:"C", building:1, floor:3, side:"西側",         color:"#f49ac1", left:26, width:23, theme:"" },
+  { id:"D", building:1, floor:4, side:"中央〜東寄り", color:"#d8c3a5", left:40, width:34, theme:"" },
   { id:"E", building:2, floor:2, side:"西寄り",       color:"#f2a65a", left:25, width:19.5, theme:"" },
   { id:"F", building:2, floor:2, side:"東寄り",       color:"#cdb4e6", left:55.5, width:19.5, theme:"" },
   { id:"G", building:2, floor:3, side:"西寄り",       color:"#8ecae6", left:25, width:19.5, theme:"" },
@@ -510,17 +514,24 @@ function placeText(c){ return c.building + "棟 " + c.floor + "F・" + c.side; }
 function esc(s){ return String(s).replace(/[&<>"']/g, function(m){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]; }); }
 
-/* 階段のジグザグ */
+/* 学校の折り返し階段：廊下側から上がり、途中の踊り場で折れ返して
+   廊下側へ出る形。下の段・踊り場・上の段を分けて描く。
+   flip=false は西階段（踊り場が西、出入り口が東＝廊下側）、
+   flip=true はその鏡像の東階段。 */
 function stairSvg(flip){
-  var pts = [], x, y;
-  for (var i=0;i<=6;i++){
-    x = flip ? 100 - i*(100/6) : i*(100/6);
-    y = 100 - i*(100/6);
-    if (i>0) pts.push(x.toFixed(1)+","+(y+100/6).toFixed(1));
-    pts.push(x.toFixed(1)+","+y.toFixed(1));
-  }
+  function pt(x, y){ return (flip ? 100 - x : x) + "," + y; }
+  var lower = [[96,100],[76,100],[76,88],[56,88],[56,76],[36,76],[36,64],[16,64],[16,52]]
+    .map(function(p){ return pt(p[0], p[1]); }).join(" ");
+  var upper = [[28,52],[28,40],[48,40],[48,28],[68,28],[68,16],[88,16],[88,4],[96,4]]
+    .map(function(p){ return pt(p[0], p[1]); }).join(" ");
+  var landingX = flip ? 100 - 34 : 1;
   return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
-    '<polyline points="'+pts.join(" ")+'" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>';
+    '<rect x="'+landingX+'" y="52" width="33" height="6" fill="currentColor" opacity="0.45"/>' +
+    '<polyline points="'+lower+'" fill="none" stroke="currentColor" stroke-width="3" ' +
+      'stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+    '<polyline points="'+upper+'" fill="none" stroke="currentColor" stroke-width="3" ' +
+      'stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+    '</svg>';
 }
 
 /* ---------- マップ描画 ---------- */
@@ -529,17 +540,23 @@ function renderMap(){
   document.getElementById("tab-2").setAttribute("aria-pressed", state.building===2 ? "true":"false");
   document.getElementById("mapTitle").textContent = state.building + "棟（断面図）";
 
+  /* 1棟は4階建て、2棟は3階建て */
+  var floors = state.building === 1 ? [4,3,2,1] : [3,2,1];
+  var topFloor = floors[0];
   var html = "";
-  [3,2,1].forEach(function(floor){
+  floors.forEach(function(floor){
     html += '<div class="floor">';
     html += '<span class="floor-label">'+floor+'F</span>';
-    html += '<div class="stair west">'+stairSvg(false)+'<span>階段</span></div>';
-    html += '<div class="stair east">'+stairSvg(true)+'<span>階段</span></div>';
+    /* 最上階からは上へ上がる階段はないので描かない */
+    if (floor < topFloor) {
+      html += '<div class="stair west">'+stairSvg(false)+'<span>階段</span></div>';
+      html += '<div class="stair east">'+stairSvg(true)+'<span>階段</span></div>';
+    }
 
     var here = CLASSES.filter(function(c){ return c.building===state.building && c.floor===floor; });
     var hasWc = (WCS[state.building]||[]).indexOf(floor) !== -1;
     if (hasWc) html += '<div class="wc" style="left:45%;width:10%" aria-label="トイレ">WC</div>';
-    if (here.length===0 && hasWc) html += '<div class="empty-note">この階は装飾エリアなし</div>';
+    if (here.length===0) html += '<div class="empty-note">この階は装飾エリアなし</div>';
 
     here.forEach(function(c){
       var mark = state.votedId===c.id ? '<span class="mark">投票済み</span>' : '';
