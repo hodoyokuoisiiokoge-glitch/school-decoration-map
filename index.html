@@ -357,6 +357,34 @@
     opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center;
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- スマホ：建物が一画面に収まるよう縦を詰める ---------- */
+  @media (max-width:639px){
+    .wrap{padding:0 12px 44px}
+    .bunting{height:20px}
+    header{padding:2px 0 0}
+    h1{font-size:30px}
+    .proto-badge{font-size:13px;padding:1px 12px}
+    .subtitle{margin-top:5px;font-size:14px;line-height:1.45}
+    .vote-status{margin-top:10px;padding:5px 13px;font-size:13.5px}
+    .howto{margin:12px 0 0;font-size:12.5px;gap:6px}
+    .howto b{width:20px;height:20px;font-size:12px}
+    .tabs{margin-top:14px}
+    .tabs button{min-height:50px;font-size:17px;padding:7px 6px}
+    .tabs button small{font-size:11.5px}
+    .map-card{margin-top:12px;padding:10px 10px 8px}
+    .compass{font-size:14px;padding:0 2px 6px}
+    .compass .mid{font-size:12px}
+    /* 1棟4階でも縦に伸びすぎない高さ。帯は46pxでタップしやすさを維持 */
+    .floor{height:78px}
+    .floor-label{left:6px;top:6px;padding:0 8px}
+    .zone{bottom:11px;height:46px;font-size:18px}
+    .zone .mark{top:-11px}
+    .wc{bottom:15px;height:36px}
+    .empty-note{top:30px}
+    .map-note{margin:8px 2px 0;font-size:12px}
+    .detail{margin-top:18px;padding:17px 15px 15px}
+  }
 </style>
 </head>
 <body>
